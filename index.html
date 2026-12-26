@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>研究室 気象データの使い方</title>
+<meta name="claude:search" content="研究室の Databricks に置いてある気象データの案内ページ。アメダス、大気汚染、MSM、レーダー、高層観測、ウィンドプロファイラ、地形・土地利用の表と列の一覧、アクセスの入口、Python や AI ツールから使う手順を1枚にまとめている。読むだけの説明書で、コードはコピーできる。データカタログ、利用ガイド。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* デジタル庁デザインシステム(DADS)の色・文字・余白に沿う。値は @digital-go-jp/design-tokens から */
+  --bg: #ffffff; --surface: #f2f2f2; --text: #333333; --heading: #1a1a1a; --desc: #666666;
+  --border: #949494; --divider: #cccccc; --rule: #1a1a1a;
+  --key: #0017c1; --key-hover: #00118f; --key-active: #000060; --key-soft: #e8f1fe; --on-key: #ffffff;
+  --link: #0017c1; --link-hover: #00118f; --link-active: #c74700; --link-visited: #8b008b;
+  --focus-ring: #000000; --focus-bg: #ffd43d; --focus-text: #1a1a1a;
+  --sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; --mono: "Noto Sans Mono", ui-monospace, Menlo, monospace;
+}
+/* 暗い配色は DADS に決まりがないため、同じ色の系列から補っている */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark;
+  --bg: #1a1a1a; --surface: #333333; --text: #f2f2f2; --heading: #ffffff; --desc: #cccccc;
+  --border: #999999; --divider: #666666; --rule: #f2f2f2;
+  --key: #9db7f9; --key-hover: #c5d7fb; --key-active: #d9e6ff; --key-soft: #000060; --on-key: #1a1a1a;
+  --link: #9db7f9; --link-hover: #c5d7fb; --link-active: #ff7628; --link-visited: #ff8eff; --focus-ring: #ffffff; } }
+:root[data-theme="dark"] { color-scheme: dark;
+  --bg: #1a1a1a; --surface: #333333; --text: #f2f2f2; --heading: #ffffff; --desc: #cccccc;
+  --border: #999999; --divider: #666666; --rule: #f2f2f2;
+  --key: #9db7f9; --key-hover: #c5d7fb; --key-active: #d9e6ff; --key-soft: #000060; --on-key: #1a1a1a;
+  --link: #9db7f9; --link-hover: #c5d7fb; --link-active: #ff7628; --link-visited: #ff8eff; --focus-ring: #ffffff; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.7; letter-spacing: .02em; }
+.wrap { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 48px; max-width: 1120px; margin: 0 auto; padding: 40px 24px 96px; }
+nav { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; }
+nav p { margin: 0 0 8px; font-weight: 700; color: var(--heading); font-size: 16px; }
+nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--divider); }
+nav li { border-bottom: 1px solid var(--divider); }
+nav a { display: block; padding: 10px 8px; min-height: 44px; }
+main { min-width: 0; display: flex; flex-direction: column; gap: 64px; }
+h1, h2, h3 { color: var(--heading); font-weight: 700; text-wrap: balance; }
+header h1 { font-size: 36px; line-height: 1.4; letter-spacing: .01em; margin: 0 0 16px; }
+header p { margin: 0; max-width: 40em; }
+.meta { color: var(--desc); font-size: 14px; margin-top: 16px !important; }
+section > h2 { font-size: 28px; line-height: 1.5; letter-spacing: .01em; margin: 0 0 24px; padding-bottom: 8px; border-bottom: 2px solid var(--rule); }
+h3 { font-size: 20px; line-height: 1.5; margin: 0 0 8px; }
+.sub > h3 { padding-left: 12px; border-left: 6px solid var(--key); }
+p { margin: 0 0 16px; max-width: 42em; }
+a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:visited { color: var(--link-visited); }
+a:hover { color: var(--link-hover); text-decoration-thickness: 3px; }
+a:active { color: var(--link-active); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px solid var(--focus-ring); outline-offset: 2px; background-color: var(--focus-bg); color: var(--focus-text); box-shadow: 0 0 0 2px var(--focus-bg); border-radius: 4px; }
+code { font-family: var(--mono); font-size: .9375em; letter-spacing: 0; background: var(--surface); padding: 1px 6px; border-radius: 4px; }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(224px, 1fr)); gap: 24px; }
+.way { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.way h3 { margin: 0; } .way p { margin: 0; }
+.need { font-size: 14px; color: var(--desc); margin-top: auto !important; padding-top: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 96px; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--key); background: var(--key); color: var(--on-key); font: 700 16px/1 var(--sans); letter-spacing: .02em; text-decoration: none; align-self: flex-start; }
+.btn:visited { color: var(--on-key); }
+.btn:hover { background: var(--key-hover); border-color: var(--key-hover); color: var(--on-key); text-decoration: underline; text-decoration-thickness: 1px; }
+.btn:active { background: var(--key-active); border-color: var(--key-active); color: var(--on-key); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--divider); }
+thead th { font-weight: 700; color: var(--heading); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+tbody th { font-weight: 700; white-space: nowrap; }
+.data { padding-top: 32px; margin-top: 32px; border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: 12px; }
+.data p { margin: 0; }
+.cav { margin: 0; padding-left: 1.5em; max-width: 44em; }
+.src { font-size: 14px; color: var(--desc); max-width: none; } .src b { color: var(--heading); margin-right: 8px; }
+details { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+summary { cursor: pointer; padding: 12px 16px; min-height: 48px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: 10px; height: 10px; border-right: 2px solid var(--key); border-bottom: 2px solid var(--key); transform: rotate(-45deg); align-self: center; margin-right: 4px; }
+details[open] > summary::before { transform: rotate(45deg); }
+details[open] > summary { border-bottom: 1px solid var(--divider); }
+summary:hover { background: var(--key-soft); }
+summary .sum { font-size: 16px; flex: 1 1 240px; } summary .n { font-size: 14px; color: var(--desc); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cols { font-size: 14px; line-height: 1.5; letter-spacing: 0; } .cols th, .cols td { padding: 8px 16px; } .cols tr:last-child td { border-bottom: 0; }
+.ty { font-family: var(--mono); color: var(--desc); white-space: nowrap; }
+.code { position: relative; background: var(--surface); border-radius: 8px; margin: 0 0 16px; }
+.code pre { margin: 0; padding: 56px 16px 16px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.5; letter-spacing: 0; }
+.code code { background: none; padding: 0; font-size: inherit; }
+.code.tall pre { max-height: 360px; overflow-y: auto; }
+.copy { position: absolute; top: 8px; right: 8px; min-height: 36px; min-width: 80px; padding: 0 12px; font: 700 14px/1 var(--sans); letter-spacing: .02em; color: var(--key); background: var(--bg); border: 1px solid var(--key); border-radius: 6px; cursor: pointer; }
+.copy::after { content: ""; position: absolute; inset: -4px; }
+.copy:hover { background: var(--key-soft); color: var(--key-hover); border-color: var(--key-hover); text-decoration: underline; }
+ul.steps { list-style: none; padding: 0; max-width: 44em; display: flex; flex-direction: column; gap: 12px; margin: 0 0 24px; }
+ul.steps li { display: grid; grid-template-columns: 2em 1fr; }
+ul.steps .num { font-weight: 700; color: var(--heading); }
+ul.plain { padding-left: 1.5em; max-width: 44em; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.note { display: grid; grid-template-columns: 24px 1fr; gap: 12px; border: 3px solid var(--key); border-radius: 12px; padding: 16px 20px; max-width: 46em; margin: 0 0 16px; color: var(--text); }
+.note::before { content: "i"; width: 24px; height: 24px; border-radius: 50%; background: var(--key); color: var(--on-key); font: 700 16px/24px var(--sans); text-align: center; margin-top: 2px; }
+.sub { display: flex; flex-direction: column; gap: 8px; margin-top: 32px; }
+.sub > h3 { margin-bottom: 8px; }
+@media (max-width: 767px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 24px 16px 64px; }
+  nav { position: static; max-height: none; }
+  header h1 { font-size: 28px; letter-spacing: .01em; } section > h2 { font-size: 24px; letter-spacing: .02em; }
+  main { gap: 48px; } th, td { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="目次"><p>目次</p><ul>
+<li><a href="#first">はじめての人へ</a></li><li><a href="#start">入口は2つ</a></li><li><a href="#data">どんなデータがあるか</a></li><li><a href="#access">どこから使えるか</a></li>
+<li><a href="#python">Python で分析する</a></li><li><a href="#llm">AI に頼んで分析する</a></li><li><a href="#agent">自分の AI ツールから呼ぶ</a></li><li><a href="#rules">使うときの決まり</a></li></ul></nav>
+<main>
+<header>
+<h1>研究室 気象データの使い方</h1>
+<p>研究室の Databricks に置いてある気象データについて、何があるか、どこから使えるか、Python や AI でどう分析するかをまとめたページです。</p>
+<p class="meta">一覧の更新 2026-12-26 ・ 表はすべて workspace.weather に入っています</p>
+</header>
+
+<section id="first"><h2>はじめての人へ</h2>
+<p>プログラミングや Databricks を使ったことがなくても大丈夫です。次の順に試すと、無理なく進められます。</p>
+<ul class="steps">
+<li><span class="num">1.</span><span><b>まず Slack で聞いてみる。</b> 研究室の Slack でボットの「めとらぼ君」にメンション(@めとらぼ君)して、「東京の2023年8月の日ごとの最高気温を教えて」と送ります。めとらぼ君との個別のやり取り(DM)なら、メンションも要りません。準備は何も要りません。</span></li>
+<li><span class="num">2.</span><span><b>表を CSV で受け取る。</b> データそのものがほしいときも、めとらぼ君に同じように頼みます。結果の全行が CSV ファイルで届きます。CSV は Excel でも開けます。</span></li>
+<li><span class="num">3.</span><span><b>Python で図を描く。</b> 受け取った CSV を Python で読みます。書き方はこのページの「Python で分析する」にそのまま使える例があります。</span></li>
+<li><span class="num">4.</span><span><b>慣れてきたら、Python から直接取る・AI ツールに任せる。</b> ここは後回しでかまいません。</span></li>
+</ul>
+<div class="sub"><h3>このページに出てくる言葉</h3>
+<div class="scroll"><table><thead><tr><th>言葉</th><th>意味</th></tr></thead><tbody>
+<tr><th scope="row">Databricks</th><td>データを置いておき、検索や集計ができるクラウドのサービス。研究室の気象データはここに入っています。</td></tr>
+<tr><th scope="row">表(テーブル)</th><td>Excel のシートのように、行と列でできたデータのまとまり。「アメダスの10分値」などが1つの表です。</td></tr>
+<tr><th scope="row">CSV</th><td>表をそのまま保存したファイル。Excel でも Python でも開けます。</td></tr>
+<tr><th scope="row">pandas</th><td>Python で表を扱うための道具。CSV を読んで、平均を出したり図にしたりできます。</td></tr>
+<tr><th scope="row">Genie</th><td>Databricks に付いている AI。ふだんの言葉の質問を受けて、データを集計して答えを返します。</td></tr>
+<tr><th scope="row">MCP</th><td>AI ツールに外部のデータをつなぐ仕組み。使わなくても困りません。</td></tr>
+</tbody></table></div></div>
+<p class="note" style="margin-top:24px"><span>困ったら、分からない言葉や出てきたエラーをそのまま Slack のめとらぼ君や ChatGPT などに貼って聞いてみてください。それでも進まないときは、研究室の管理者に聞いてください。</span></p>
+</section>
+
+<section id="start"><h2>入口は2つ</h2>
+<div class="ways">
+<div class="way"><h3>Slack で聞く</h3><p>研究室の Slack で @めとらぼ君 にメンションして、「東京の2023年の猛暑日は?」のようにふつうに聞きます。データの質問だと、めとらぼ君が判断して調べます。</p><p class="need">要るもの: 研究室の Slack だけ</p></div>
+<div class="way"><h3>Python や AI ツールから直接</h3><p>めとらぼ君が返す Python のコードを実行して、pandas の表で受け取ります。Codex や Claude Code にも任せられます。</p><p class="need">要るもの: Databricks のアカウント</p></div>
+</div>
+<p class="note" style="margin-top:24px"><span>Databricks のアカウントは、登録フォームに keio.jp のアドレスを送ると作られ、入り方のメールが届きます(フォームは準備中です。それまでは研究室の管理者に頼んでください)。Slack で聞くだけなら、アカウントは要りません。</span></p>
+</section>
+
+<section id="data"><h2>どんなデータがあるか</h2>
+<div class="scroll"><table><thead><tr><th>データ</th><th>期間</th><th>場所</th><th>細かさ</th></tr></thead><tbody><tr><th scope='row'><a href='#d0'>アメダス・気象台(気象庁の地上観測)</a></th><td>1994年4月〜2024年7月(気象台は2008年7月〜)。前後の期間は取得中</td><td>いまは茨城・東京・神奈川の40地点(全国ぶんは準備中)</td><td>10分ごと・日ごと</td></tr><tr><th scope='row'><a href='#d1'>大気汚染(そらまめくん)</a></th><td>2009年4月〜2025年3月(確定値)、2026年1月〜(速報値)</td><td>全国 約1,600〜1,900局</td><td>1時間ごと</td></tr><tr><th scope='row'><a href='#d2'>数値予報モデル MSM(アメダス地点)</a></th><td>2021年3月〜(過去へ順に追加中。2006年まで入る予定)</td><td>全国のアメダス 964地点の真上の格子</td><td>1時間ごと</td></tr><tr><th scope='row'><a href='#d3'>気象レーダー(アメダス地点)</a></th><td>2025年4月〜(過去へ順に追加中。2003年ごろまで入る予定)</td><td>全国のアメダス 964地点の真上の格子</td><td>5分ごと</td></tr><tr><th scope='row'><a href='#d4'>高層観測(ラジオゾンデ)</a></th><td>1947年〜2026年12月</td><td>日本の43地点(いま観測しているのは16地点)</td><td>1日2回(9時・21時)が基本</td></tr><tr><th scope='row'><a href='#d5'>ウィンドプロファイラ</a></th><td>2019年3月〜2026年12月(過去へ順に追加中)</td><td>全国33地点</td><td>10分ごと、高さ約300mおき</td></tr><tr><th scope='row'><a href='#d6'>地形と土地利用(国土数値情報)</a></th><td>標高は1時点、土地利用は1976〜2021年の9時点</td><td>全国</td><td>標高 250mメッシュ、土地利用 100mメッシュ</td></tr></tbody></table></div>
+<p style="margin-top:16px">表の名前を押すと、列の一覧が開きます。</p>
+<article class="data" id="d0"><h3>アメダス・気象台(気象庁の地上観測)</h3><p>気象庁のアメダスと気象台の地上観測です。いま入っているのは10分ごとの降水量と気温、それを日ごとにまとめた表です。風・日照・湿度・気圧・雪と、気象庁の公式の日別値(日最高・最低気温など)は取得中で、そろい次第ここに加わります。</p>
+<ul class="cav"><li>いま入っている項目は降水量と気温だけです。風・日照時間・湿度・最大瞬間風速(気象台は気圧も)の10分値は取得中です。</li><li>いま入っている地域は茨城県・東京都・神奈川県だけです。全国ぶんと、2024年8月以降は準備中です。</li><li>いまの日ごとの表(amedas_daily)は10分ごとの値から求めたもので、気象庁の公式値とは少し違います(東京の2022年の猛暑日は、公式16日に対して11日)。公式の日別値(1976年〜、気象台は観測開始〜。最高・最低・平均気温、降水量、風、日照、湿度、雪)は取得中です。論文などで公式値が要るときは、それまで気象庁のページの値を使ってください。</li><li>品質の列が insufficient(資料不足値)・missing(欠測)の値は、統計から除いてください。</li></ul><p class="src"><b>出典</b> 気象庁ホームページのデータを加工して作成</p><p class="src"><b>頼み方の例</b> 「東京の年ごとの猛暑日の日数」 / 「練馬の2023年7月の10分ごとの気温と降水量をください」</p><details><summary><code>stations</code><span class='sum'>地点の一覧(全国966地点の名前・位置・標高)</span><span class='n'>966 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>地点の番号(都府県の番号-地点の番号)。ほかの表と結ぶ鍵</td></tr><tr><td><code>prec_no</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>block_no</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>prefecture</code></td><td class='ty'>string</td><td>都府県・地方の名前</td></tr><tr><td><code>station_name</code></td><td class='ty'>string</td><td>地点名</td></tr><tr><td><code>station_kana</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>station_type</code></td><td class='ty'>string</td><td>kansho は気象台など、それ以外はアメダス</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td>緯度(度)</td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td>経度(度)</td></tr><tr><td><code>elevation_m</code></td><td class='ty'>double</td><td>標高(m)</td></tr><tr><td><code>observes_temperature</code></td><td class='ty'>boolean</td><td></td></tr><tr><td><code>closed_on</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>note</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>data_first_jst</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>data_last_jst</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>n_rows</code></td><td class='ty'>bigint</td><td></td></tr></tbody></table></div></details><details><summary><code>amedas_10min</code><span class='sum'>10分ごとの降水量と気温(入っている期間: 1994-04-01 〜 2024-08-01)</span><span class='n'>55,142,064 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>time_utc</code></td><td class='ty'>timestamp</td><td></td></tr><tr><td><code>time_jst</code></td><td class='ty'>timestamp_ntz</td><td>観測時刻(日本時間)。その時刻までの10分間</td></tr><tr><td><code>obs_date_jst</code></td><td class='ty'>date</td><td>気象庁の日界(00:10〜24:00)での観測日</td></tr><tr><td><code>precip_mm</code></td><td class='ty'>double</td><td>10分間降水量(mm)</td></tr><tr><td><code>precip_quality</code></td><td class='ty'>string</td><td>降水量の品質(ok, quasi, no_precip, insufficient, missing)</td></tr><tr><td><code>temp_c</code></td><td class='ty'>double</td><td>気温(℃)</td></tr><tr><td><code>temp_quality</code></td><td class='ty'>string</td><td>気温の品質</td></tr></tbody></table></div></details><details><summary><code>amedas_daily</code><span class='sum'>日ごとの降水量・気温のまとめ(入っている期間: 1994-04-01 〜 2024-07-31)</span><span class='n'>382,931 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>station_name</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>prefecture</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>obs_date_jst</code></td><td class='ty'>date</td><td>気象庁の日界(00:10〜24:00)での観測日。日別集計はこの列を使う</td></tr><tr><td><code>precip_mm</code></td><td class='ty'>double</td><td>日降水量(mm)</td></tr><tr><td><code>precip_max_10min_mm</code></td><td class='ty'>double</td><td>その日の最大10分間降水量(mm)</td></tr><tr><td><code>n_precip</code></td><td class='ty'>bigint</td><td>降水量の有効な10分値の数(最大144)</td></tr><tr><td><code>temp_mean_c</code></td><td class='ty'>double</td><td>日平均気温(℃)</td></tr><tr><td><code>temp_max_c</code></td><td class='ty'>double</td><td>日最高気温(℃)</td></tr><tr><td><code>temp_min_c</code></td><td class='ty'>double</td><td>日最低気温(℃)</td></tr><tr><td><code>n_temp</code></td><td class='ty'>bigint</td><td>気温の有効な10分値の数(最大144)</td></tr></tbody></table></div></details></article><article class="data" id="d1"><h3>大気汚染(そらまめくん)</h3><p>全国の大気汚染測定局の1時間値です。PM2.5、光化学オキシダント、二酸化窒素などの濃度と、局で測っている風・気温・湿度が入っています。</p>
+<ul class="cav"><li>2025年4月〜12月は、確定値がまだ公開されておらず速報値も取れなかったため、ありません。</li><li>source 列が preliminary の行は速報値です。あとで値が直ることがあります。</li><li>time_jst は「その時刻までの1時間」の値です。24時の値は翌日0時として入っています。</li><li>局によって測っている項目が違います。測っていない項目は空(NULL)です。</li></ul><p class="src"><b>出典</b> 国立環境研究所 環境展望台「大気汚染常時監視データ」、環境省 大気汚染物質広域監視システム(そらまめくん)</p><p class="src"><b>頼み方の例</b> 「東京都の2023年度のPM2.5の月平均」 / 「光化学オキシダントが0.12ppm以上になった日数を都道府県ごとに」</p><details><summary><code>air_hourly</code><span class='sum'>測定局ごとの1時間値(入っている期間: 2009-04-01 〜 2026-12-25)</span><span class='n'>275,406,842 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>測定局の番号(8桁)。air_stations と結ぶ鍵</td></tr><tr><td><code>time_jst</code></td><td class='ty'>timestamp_ntz</td><td>日本時間。その時刻までの1時間の値</td></tr><tr><td><code>obs_date_jst</code></td><td class='ty'>date</td><td>観測日(1時〜24時をその日とする)</td></tr><tr><td><code>hour</code></td><td class='ty'>tinyint</td><td>時(1〜24)</td></tr><tr><td><code>so2_ppm</code></td><td class='ty'>double</td><td>二酸化硫黄(ppm)</td></tr><tr><td><code>no_ppm</code></td><td class='ty'>double</td><td>一酸化窒素(ppm)</td></tr><tr><td><code>no2_ppm</code></td><td class='ty'>double</td><td>二酸化窒素(ppm)</td></tr><tr><td><code>nox_ppm</code></td><td class='ty'>double</td><td>窒素酸化物(ppm)</td></tr><tr><td><code>co_ppm</code></td><td class='ty'>double</td><td>一酸化炭素(ppm)</td></tr><tr><td><code>ox_ppm</code></td><td class='ty'>double</td><td>光化学オキシダント(ppm)</td></tr><tr><td><code>nmhc_ppmc</code></td><td class='ty'>double</td><td>非メタン炭化水素(ppmC)</td></tr><tr><td><code>ch4_ppmc</code></td><td class='ty'>double</td><td>メタン(ppmC)</td></tr><tr><td><code>thc_ppmc</code></td><td class='ty'>double</td><td>全炭化水素(ppmC)</td></tr><tr><td><code>spm_mgm3</code></td><td class='ty'>double</td><td>浮遊粒子状物質 SPM(mg/m3)</td></tr><tr><td><code>pm25_ugm3</code></td><td class='ty'>double</td><td>PM2.5(μg/m3)</td></tr><tr><td><code>sp_mgm3</code></td><td class='ty'>double</td><td>浮遊粉じん(mg/m3)</td></tr><tr><td><code>wind_dir</code></td><td class='ty'>string</td><td>風向(16方位、CALM は静穏)</td></tr><tr><td><code>wind_speed_ms</code></td><td class='ty'>double</td><td>風速(m/s)</td></tr><tr><td><code>temp_c</code></td><td class='ty'>double</td><td>気温(℃)</td></tr><tr><td><code>humidity_pct</code></td><td class='ty'>double</td><td>湿度(%)</td></tr><tr><td><code>solar_mjm2</code></td><td class='ty'>double</td><td>日射量(MJ/m2)</td></tr><tr><td><code>source</code></td><td class='ty'>string</td><td>confirmed は確定値、preliminary は速報値</td></tr></tbody></table></div></details><details><summary><code>air_stations</code><span class='sum'>測定局の一覧(名前・位置・種別)</span><span class='n'>2,219 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>測定局の番号</td></tr><tr><td><code>station_name</code></td><td class='ty'>string</td><td>測定局の名前</td></tr><tr><td><code>pref_code</code></td><td class='ty'>string</td><td>都道府県の番号(01〜47)</td></tr><tr><td><code>address</code></td><td class='ty'>string</td><td>所在地</td></tr><tr><td><code>station_kind</code></td><td class='ty'>string</td><td>一般局か自排局(道路沿い)か</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td>緯度</td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td>経度</td></tr><tr><td><code>listed_in</code></td><td class='ty'>string</td><td>この情報を取った一覧(soramame は最新、nies_fy年度 は国立環境研究所の年度別一覧)</td></tr></tbody></table></div></details></article><article class="data" id="d2"><h3>数値予報モデル MSM(アメダス地点)</h3><p>気象庁のメソモデル(MSM、5km格子)の地上の値を、アメダス各地点にいちばん近い格子で抜き出したものです。アメダスにない気圧・風・湿度・雲量・日射も入っています。</p>
+<ul class="cav"><li>観測ではなくモデルの値です。2024年前半の比較では、アメダスの気温との差は平均 -0.4℃、ばらつき(RMSE)1.9℃、1時間降水量の相関は 0.63 でした。</li><li>過去の分を順に追加しているので、入っている期間は日々広がります。</li><li>格子の値は約5km四方の代表値です。山や海岸の近くでは地点の実況とずれます。</li></ul><p class="src"><b>出典</b> 気象庁のデータ(京都大学生存圏研究所「生存圏データベース」から取得)</p><p class="src"><b>頼み方の例</b> 「東京の2024年8月の1時間ごとの気圧・風・湿度をください」 / 「つくばの2023年の月ごとの平均日射量」</p><details><summary><code>msm_points</code><span class='sum'>アメダス地点ごとの MSM の1時間値(入っている期間: 2021-03-08 〜 2026-12-26)</span><span class='n'>49,025,184 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>アメダスの地点番号。stations と結ぶ鍵</td></tr><tr><td><code>time_utc</code></td><td class='ty'>timestamp_ntz</td><td>時刻(協定世界時)</td></tr><tr><td><code>time_jst</code></td><td class='ty'>timestamp_ntz</td><td>時刻(日本時間)</td></tr><tr><td><code>psea_hpa</code></td><td class='ty'>float</td><td>海面気圧(hPa)</td></tr><tr><td><code>sp_hpa</code></td><td class='ty'>float</td><td>地上気圧(hPa)</td></tr><tr><td><code>u_ms</code></td><td class='ty'>float</td><td>風の東向き成分(m/s)</td></tr><tr><td><code>v_ms</code></td><td class='ty'>float</td><td>風の北向き成分(m/s)</td></tr><tr><td><code>temp_c</code></td><td class='ty'>float</td><td>気温(℃)</td></tr><tr><td><code>rh_pct</code></td><td class='ty'>float</td><td>相対湿度(%)</td></tr><tr><td><code>r1h_mm</code></td><td class='ty'>float</td><td>前1時間の降水量(mm)</td></tr><tr><td><code>cloud_upper_pct</code></td><td class='ty'>float</td><td>上層雲量(%)</td></tr><tr><td><code>cloud_mid_pct</code></td><td class='ty'>float</td><td>中層雲量(%)</td></tr><tr><td><code>cloud_low_pct</code></td><td class='ty'>float</td><td>下層雲量(%)</td></tr><tr><td><code>cloud_total_pct</code></td><td class='ty'>float</td><td>全雲量(%)</td></tr><tr><td><code>dswrf_wm2</code></td><td class='ty'>float</td><td>下向き短波放射(日射、W/m2)</td></tr></tbody></table></div></details><details><summary><code>msm_station_grid</code><span class='sum'>各地点が MSM のどの格子に当たるか</span><span class='n'>966 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>grid_lat</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>grid_lon</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>distance_km</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>iy</code></td><td class='ty'>bigint</td><td></td></tr><tr><td><code>ix</code></td><td class='ty'>bigint</td><td></td></tr><tr><td><code>inside_msm_domain</code></td><td class='ty'>boolean</td><td></td></tr></tbody></table></div></details></article><article class="data" id="d3"><h3>気象レーダー(アメダス地点)</h3><p>気象庁の全国合成レーダー(1km格子)から、アメダス各地点の真上の降水強度とエコー頂高度を抜き出したものです。</p>
+<ul class="cav"><li>降水強度は mm/h(その瞬間の強さ)です。雨量にするには、5分値なら12で割って足します。</li><li>2024年7月1日の比較では、アメダスの10分雨量との相関は 0.88、1時間雨量では 0.95、合計はレーダーが約17%多めでした。</li><li>過去の分を順に追加しているので、入っている期間は日々広がります。</li><li>地点にいちばん近い1格子の値です(周りの平均ではありません)。</li></ul><p class="src"><b>出典</b> 気象庁のデータ(京都大学生存圏研究所「生存圏データベース」から取得)</p><p class="src"><b>頼み方の例</b> 「東京の2026年11月の5分ごとの降水強度をください」 / 「降水強度が50mm/h以上になった回数を地点ごとに」</p><details><summary><code>radar_points</code><span class='sum'>アメダス地点ごとの5分ごとのレーダーの値(入っている期間: 2025-04-01 〜 2026-12-26)</span><span class='n'>175,976,272 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>アメダスの地点番号。stations と結ぶ鍵</td></tr><tr><td><code>time_utc</code></td><td class='ty'>timestamp_ntz</td><td>時刻(協定世界時)。その時刻までの5分間</td></tr><tr><td><code>time_jst</code></td><td class='ty'>timestamp_ntz</td><td>時刻(日本時間)</td></tr><tr><td><code>rain_mmh</code></td><td class='ty'>float</td><td>降水強度(mm/h)</td></tr><tr><td><code>echo_top_km</code></td><td class='ty'>float</td><td>エコー頂高度(km)</td></tr></tbody></table></div></details><details><summary><code>radar_station_grid</code><span class='sum'>各地点がレーダーのどの格子に当たるか</span><span class='n'>964 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>grid_lon</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>grid_lat</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>dist_km</code></td><td class='ty'>double</td><td></td></tr></tbody></table></div></details></article><article class="data" id="d4"><h3>高層観測(ラジオゾンデ)</h3><p>気球による高層観測です。気圧・高度・気温・湿度・風が、観測1回ごと・高さごとに入っています。</p>
+<ul class="cav"><li>1行が「1回の観測の、1つの高さ」です。指定気圧面(850hPa など)だけがほしいときは level_type1 = 1 で絞ります。</li><li>時刻は協定世界時です。日本時間の9時の観測は 00時、21時の観測は 12時です。</li><li>古い年代は観測の高さの数が少なく、湿度や風が空のこともあります。</li></ul><p class="src"><b>出典</b> NOAA NCEI Integrated Global Radiosonde Archive (IGRA) Version 2</p><p class="src"><b>頼み方の例</b> 「館野の2026年12月の850hPaの気温の推移」 / 「輪島の500hPaの気温の1月の平均を年ごとに」</p><details><summary><code>sonde_levels</code><span class='sum'>観測1回ごと・高さごとの値(入っている期間: 1947-01-13 〜 2026-12-19)</span><span class='n'>57,515,438 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>IGRA の地点番号(JAM000 + 国際地点番号5桁)</td></tr><tr><td><code>wmo_id</code></td><td class='ty'>string</td><td>国際地点番号(5桁)。館野は 47646</td></tr><tr><td><code>time_utc</code></td><td class='ty'>timestamp_ntz</td><td>観測の公称時刻(協定世界時)</td></tr><tr><td><code>release_hhmm</code></td><td class='ty'>string</td><td>気球を放した時刻(協定世界時、時分)</td></tr><tr><td><code>level_no</code></td><td class='ty'>smallint</td><td>その観測の中での順番(下から)</td></tr><tr><td><code>level_type1</code></td><td class='ty'>tinyint</td><td>1 は指定気圧面、2 はその他の気圧の高さ、3 は気圧のない風だけの高さ</td></tr><tr><td><code>level_type2</code></td><td class='ty'>tinyint</td><td>1 は地上、2 は圏界面、0 はその他</td></tr><tr><td><code>etime_s</code></td><td class='ty'>double</td><td>放してからの秒数</td></tr><tr><td><code>press_hpa</code></td><td class='ty'>double</td><td>気圧(hPa)</td></tr><tr><td><code>gph_m</code></td><td class='ty'>double</td><td>ジオポテンシャル高度(m)</td></tr><tr><td><code>temp_c</code></td><td class='ty'>double</td><td>気温(℃)</td></tr><tr><td><code>rh_pct</code></td><td class='ty'>double</td><td>相対湿度(%)</td></tr><tr><td><code>dpdp_c</code></td><td class='ty'>double</td><td>気温と露点の差(℃)</td></tr><tr><td><code>wdir_deg</code></td><td class='ty'>double</td><td>風向(度)</td></tr><tr><td><code>wspd_ms</code></td><td class='ty'>double</td><td>風速(m/s)</td></tr><tr><td><code>pflag</code></td><td class='ty'>string</td><td>気圧の品質の印(A・B は検査済み)</td></tr><tr><td><code>zflag</code></td><td class='ty'>string</td><td>高度の品質の印</td></tr><tr><td><code>tflag</code></td><td class='ty'>string</td><td>気温の品質の印</td></tr></tbody></table></div></details><details><summary><code>sonde_stations</code><span class='sum'>高層観測の地点の一覧</span><span class='n'>43 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>wmo_id</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>name</code></td><td class='ty'>string</td><td>地点名(英字)</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>elev_m</code></td><td class='ty'>double</td><td>標高(m)</td></tr><tr><td><code>soundings</code></td><td class='ty'>bigint</td><td>入っている観測の回数</td></tr><tr><td><code>level_rows</code></td><td class='ty'>bigint</td><td>入っている行数</td></tr><tr><td><code>first_time_utc</code></td><td class='ty'>timestamp_ntz</td><td>最初の観測</td></tr><tr><td><code>last_time_utc</code></td><td class='ty'>timestamp_ntz</td><td>最後の観測</td></tr></tbody></table></div></details></article><article class="data" id="d5"><h3>ウィンドプロファイラ</h3><p>地上から電波で上空の風を測る観測(気象庁 WINDAS)です。高さごとの風の東西・南北・上下の成分が入っています。</p>
+<ul class="cav"><li>品質のよい値だけを使うには qc_good = true で絞ってください(気象庁の仕様書がそう勧めています)。</li><li>風が空(NULL)の行は、その高さで値が得られなかったことを表します。</li><li>雨が降っているとき、上下の風(w_ms)は雨粒の落ちる速さを含みます。</li><li>時刻は協定世界時です。</li></ul><p class="src"><b>出典</b> 気象庁のデータ(京都大学生存圏研究所「生存圏データベース」から取得)</p><p class="src"><b>頼み方の例</b> 「熊谷の2026年8月1日の高さごとの風をください」 / 「水戸の高さ2km付近の風速の月平均」</p><details><summary><code>wprof</code><span class='sum'>地点・時刻・高さごとの風(入っている期間: 2019-02-28 〜 2026-12-25)</span><span class='n'>219,514,660 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>wmo_id</code></td><td class='ty'>string</td><td>国際地点番号(5桁)。wprof_stations と結ぶ鍵</td></tr><tr><td><code>time_utc</code></td><td class='ty'>timestamp_ntz</td><td>観測時刻(協定世界時)。10分ごと</td></tr><tr><td><code>height_m</code></td><td class='ty'>int</td><td>観測点からの高さ(m)</td></tr><tr><td><code>u_ms</code></td><td class='ty'>double</td><td>風の東向き成分(m/s)</td></tr><tr><td><code>v_ms</code></td><td class='ty'>double</td><td>風の北向き成分(m/s)</td></tr><tr><td><code>w_ms</code></td><td class='ty'>double</td><td>風の上向き成分(m/s)</td></tr><tr><td><code>snr_db</code></td><td class='ty'>double</td><td>信号の強さ(S/N比、dB)</td></tr><tr><td><code>qc</code></td><td class='ty'>int</td><td>品質管理情報(電文の値。128 が品質良好、64・32・2 などは品質不良)</td></tr><tr><td><code>period_min</code></td><td class='ty'>int</td><td>平均した時間(分)</td></tr><tr><td><code>time_sig</code></td><td class='ty'>int</td><td>時刻の意味を表す符号(電文の値)</td></tr><tr><td><code>qc_good</code></td><td class='ty'>boolean</td><td>品質良好(qc = 128)なら true</td></tr></tbody></table></div></details><details><summary><code>wprof_stations</code><span class='sum'>ウィンドプロファイラの地点の一覧(位置・標高)</span><span class='n'>34 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>wmo_id</code></td><td class='ty'>string</td><td>国際地点番号</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td>緯度</td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td>経度</td></tr><tr><td><code>height_m</code></td><td class='ty'>double</td><td>観測点の標高(m)</td></tr><tr><td><code>equipment_type</code></td><td class='ty'>bigint</td><td></td></tr><tr><td><code>first_ym</code></td><td class='ty'>string</td><td>このデータで最初に現れた年月</td></tr><tr><td><code>seen_ym</code></td><td class='ty'>string</td><td>最後に現れた年月</td></tr><tr><td><code>station_name</code></td><td class='ty'>string</td><td>地点名</td></tr></tbody></table></div></details></article><article class="data" id="d6"><h3>地形と土地利用(国土数値情報)</h3><p>標高・傾斜と、土地利用(田、森林、建物用地など)のメッシュデータです。アメダスの各地点に、その場所の標高・傾斜・土地利用・周りの建物用地の割合を付けた表もあります。</p>
+<ul class="cav"><li>土地利用の区分は年によって違います(landuse_name を見てください)。1976〜1997年は日本測地系のメッシュで、いまの地図と約400mずれます(datum 列が tky)。</li><li>2006年の土地利用には、区分の定義にないコード 0 のメッシュがあります(意味は未確認)。</li><li>土地利用は行数がとても多い(1時点で約4,800万行)ので、地点や範囲を絞って頼んでください。</li></ul><p class="src"><b>出典</b> 国土交通省 国土数値情報(標高・傾斜度5次メッシュデータ、土地利用細分メッシュデータ)</p><p class="src"><b>頼み方の例</b> 「アメダス地点ごとの、周り1kmの建物用地の割合の1976年と2021年の比較」 / 「東京都のアメダス地点の標高と傾斜」</p><details><summary><code>amedas_terrain</code><span class='sum'>アメダス地点ごとの標高・傾斜・土地利用・建物用地の割合</span><span class='n'>966 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>station_id</code></td><td class='ty'>string</td><td>アメダスの地点番号。stations と結ぶ鍵</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>mesh250</code></td><td class='ty'>string</td><td>地点が入る250mメッシュの番号</td></tr><tr><td><code>mesh_elev_avg_m</code></td><td class='ty'>double</td><td>そのメッシュの平均標高(m)</td></tr><tr><td><code>mesh_elev_max_m</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>mesh_elev_min_m</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>mesh_slope_avg_deg</code></td><td class='ty'>double</td><td>そのメッシュの平均傾斜(度)</td></tr><tr><td><code>mesh_slope_max_deg</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_1976</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_1976</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_1987</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_1987</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_1991</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_1991</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_1997</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_1997</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_2006</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_2006</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_2009</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_2009</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_2014</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_2014</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_2016</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>built_frac_1km_2016</code></td><td class='ty'>double</td><td></td></tr><tr><td><code>landuse_2021</code></td><td class='ty'>string</td><td>地点の場所の土地利用コード(2021年)。意味は landuse_codes</td></tr><tr><td><code>built_frac_1km_2021</code></td><td class='ty'>double</td><td>地点を中心とする約1km四方のうち建物用地の割合(2021年)。ほかの年の列も同じ</td></tr></tbody></table></div></details><details><summary><code>elevation_250m</code><span class='sum'>250mメッシュの標高・傾斜</span><span class='n'>6,109,344 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>mesh_code</code></td><td class='ty'>string</td><td>メッシュの番号(10桁)</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td>メッシュ中心の緯度</td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td>メッシュ中心の経度</td></tr><tr><td><code>elev_avg_m</code></td><td class='ty'>double</td><td>平均標高(m)</td></tr><tr><td><code>elev_max_m</code></td><td class='ty'>double</td><td>最高標高(m)</td></tr><tr><td><code>elev_min_m</code></td><td class='ty'>double</td><td>最低標高(m)</td></tr><tr><td><code>slope_max_deg</code></td><td class='ty'>double</td><td>最大傾斜(度)</td></tr><tr><td><code>slope_min_deg</code></td><td class='ty'>double</td><td>最小傾斜(度)</td></tr><tr><td><code>slope_avg_deg</code></td><td class='ty'>double</td><td>平均傾斜(度)</td></tr><tr><td><code>slope_max_dir</code></td><td class='ty'>string</td><td>最大傾斜の向き(1 北 から時計回りに 8 北西)</td></tr><tr><td><code>slope_min_dir</code></td><td class='ty'>string</td><td>最小傾斜の向き</td></tr><tr><td><code>lowest_code</code></td><td class='ty'>string</td><td></td></tr></tbody></table></div></details><details><summary><code>landuse_100m</code><span class='sum'>100mメッシュの土地利用(9時点)</span><span class='n'>439,453,799 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>year</code></td><td class='ty'>int</td><td>時点(1976, 1987, 1991, 1997, 2006, 2009, 2014, 2016, 2021)</td></tr><tr><td><code>mesh_code</code></td><td class='ty'>string</td><td>メッシュの番号(10桁)</td></tr><tr><td><code>lat</code></td><td class='ty'>double</td><td>メッシュ中心の緯度</td></tr><tr><td><code>lon</code></td><td class='ty'>double</td><td>メッシュ中心の経度</td></tr><tr><td><code>landuse_code</code></td><td class='ty'>string</td><td>土地利用コード(年によって体系が違う)</td></tr><tr><td><code>landuse_name</code></td><td class='ty'>string</td><td>土地利用の名前</td></tr><tr><td><code>photo_date</code></td><td class='ty'>string</td><td>もとにした衛星画像の撮影日(ある年だけ)</td></tr><tr><td><code>datum</code></td><td class='ty'>string</td><td>jgd は世界測地系、tky は日本測地系</td></tr></tbody></table></div></details><details><summary><code>landuse_codes</code><span class='sum'>土地利用コードの意味(年ごと)</span><span class='n'>108 行</span></summary><div class='scroll'><table class='cols'><thead><tr><th>列</th><th>型</th><th>説明</th></tr></thead><tbody><tr><td><code>year</code></td><td class='ty'>bigint</td><td></td></tr><tr><td><code>landuse_code</code></td><td class='ty'>string</td><td></td></tr><tr><td><code>landuse_name</code></td><td class='ty'>string</td><td></td></tr></tbody></table></div></details></article>
+<article class="data"><h3>ここにはまだないデータ</h3><ul class="cav"><li>アメダスの全国ぶん、2024年8月以降、降水量と気温以外の項目(風・日照・湿度・気圧・雪)、気象庁の公式の日別値。いずれも取得中です。</li><li>MSM の気圧面(上空)の値、MSM・レーダー・全球モデル GSM の面的な(格子の)データ。研究室の計算機 labpc には元の形式で置いてあります。必要なときは管理者に相談してください。</li><li>解析雨量、気象衛星ひまわり、再解析(ERA5、JRA-3Q)。まだ取得していません。</li></ul></article>
+</section>
+
+<section id="access"><h2>どこから使えるか</h2>
+<div class="scroll"><table><thead><tr><th>入口</th><th>向いている使い方</th><th>一度に取れる量</th><th>要るもの</th></tr></thead><tbody>
+<tr><th scope="row">Slack の「めとらぼ君」</th><td>ちょっとした集計や確認</td><td>画面には先頭40行。全行は CSV で届く(100万行まで)</td><td>研究室の Slack</td></tr>
+<tr><th scope="row">Python から直接</th><td>くり返す分析、大きなデータ</td><td>制限なし(絞って取る)</td><td>Databricks のアカウント</td></tr>
+<tr><th scope="row">自分の AI ツール</th><td>Codex や Claude Code に分析を任せる</td><td>制限なし(絞って取る)</td><td>Databricks のアカウント</td></tr>
+<tr><th scope="row"><a href="https://dbc-7add840c-bcf6.cloud.databricks.com">Databricks の画面</a></th><td>ノートブック、Genie</td><td>制限なし</td><td>Databricks のアカウント</td></tr>
+</tbody></table></div>
+<div class="sub"><h3>つなぎ先</h3>
+<ul class="plain"><li>ワークスペース: <code>https://dbc-7add840c-bcf6.cloud.databricks.com</code></li><li>接続先の http_path: <code>/sql/1.0/warehouses/6a05a91b05664511</code></li><li>表の名前: <code>workspace.weather.表の名前</code></li></ul></div>
+</section>
+
+<section id="python"><h2>Python で分析する</h2>
+<div class="sub"><h3>1. CSV にして pandas で読む</h3>
+<p>いちばん簡単な方法です。Slack でめとらぼ君にほしいデータを頼み、届いた CSV ファイルをパソコンに保存して読みます。</p>
+<div class="code"><button class="copy" type="button">コピー</button><pre><code>import pandas as pd
+
+df = pd.read_csv(&quot;届いたファイルの名前.csv&quot;, parse_dates=[&quot;time_jst&quot;])   # 時刻の列の名前は、頼んだデータに合わせる
+print(df.head())</code></pre></div></div>
+<div class="sub"><h3>2. Python から直接取る</h3>
+<p>くり返し使うときや、100万行を超えるときはこちらです。最初に1回だけ部品を入れます。</p>
+<div class="code"><button class="copy" type="button">コピー</button><pre><code>pip install &quot;databricks-sql-connector[pyarrow]&quot; pandas</code></pre></div>
+<p>めとらぼ君の答えには、同じデータを取る Python のコードが付いてきます。それをそのまま実行すると、結果が pandas の表(DataFrame)の <code>df</code> に入ります。たとえば次のようなコードです。</p>
+<div class="code"><button class="copy" type="button">コピー</button><pre><code>from databricks import sql
+
+con = sql.connect(
+    server_hostname=&quot;dbc-7add840c-bcf6.cloud.databricks.com&quot;,
+    http_path=&quot;/sql/1.0/warehouses/6a05a91b05664511&quot;,
+    auth_type=&quot;databricks-oauth&quot;,      # 初回はブラウザが開くので、Databricks にログインする
+)
+
+query = &quot;&quot;&quot;      # 取り出しの条件(AI が作ったもの。書き換えなくてよい)
+SELECT time_utc, press_hpa, temp_c
+FROM workspace.weather.sonde_levels
+WHERE wmo_id = &#x27;47646&#x27; AND level_type1 = 1 AND press_hpa = 850
+  AND time_utc &gt;= &#x27;2026-12-01&#x27;
+ORDER BY time_utc
+&quot;&quot;&quot;
+with con.cursor() as cur:
+    cur.execute(query)
+    df = cur.fetchall_arrow().to_pandas()
+print(df.head())</code></pre></div>
+<ul class="plain">
+<li>初回はブラウザが開くので、Databricks にログインします。合言葉(トークン)をコードに書く必要はありません。</li>
+<li>大きな表(10分値、1時間値、土地利用など)を頼むときは、必ず地点と期間を伝えます。絞らずに全部取ると、時間がかかり、パソコンのメモリにも入りません。</li>
+<li>コードの中の <code>query = ...</code> の部分は、取り出しの条件を AI が書いたものです。自分で書く必要はありません。条件を変えたいときは、めとらぼ君に頼み直します。</li>
+<li>Databricks のノートブックなら接続は要りません。<code>spark.table("workspace.weather.amedas_daily").toPandas()</code> のように書けます。</li>
+</ul></div>
+</section>
+
+<section id="llm"><h2>AI に頼んで分析する</h2>
+<p>プログラムを書かずに、言葉で頼む方法です。裏では Databricks の Genie という AI がデータを集計します。</p>
+<ul class="plain">
+<li><b>Slack:</b> @めとらぼ君 にメンションして、ふつうに聞きます。スレッドで続けると、前のやり取りを踏まえて答えます。データの質問として扱われなかったときは、頭に「気象」と付けて送り直すと確実です。</li>
+<li><b>Databricks の画面:</b> Genie の「気象データ」を開くと、図も描けます。</li>
+</ul>
+<div class="sub"><h3>うまく頼むコツ</h3>
+<ul class="plain">
+<li><b>どのデータ・どの地点・いつからいつまで</b>を書きます。例:「東京の2023年7月の10分ごとの気温と降水量をください」</li>
+<li>集計がほしいのか、もとの行がほしいのかを書きます。「月ごとの平均」「観測ごとに」など。</li>
+<li>続けて「それを月ごとに」「神奈川も足して」のように直せます。</li>
+<li>条件の取り違えがありえます。大事な数字は、届いた表を見て、地点や期間が頼んだとおりかを自分で確かめます。</li>
+</ul></div>
+</section>
+
+<section id="agent"><h2>自分の AI ツールから呼ぶ</h2>
+<p>Codex、Claude Code、Cursor などに、このデータを取り出して分析させる方法です。やり方は2つあります。</p>
+<div class="sub"><h3>やり方1: 説明書を渡して、Python を書かせる</h3>
+<p>どの AI ツールでも使える方法です。</p>
+<ul class="steps">
+<li><span class="num">1.</span><span>自分のパソコンで <code>pip install "databricks-sql-connector[pyarrow]" pandas</code> を済ませます。</span></li>
+<li><span class="num">2.</span><span>下の説明書をコピーして、AI ツールに渡します。プロジェクトの <code>AGENTS.md</code>(Codex)や <code>CLAUDE.md</code>(Claude Code)に貼っておくと、毎回渡さずに済みます。</span></li>
+<li><span class="num">3.</span><span>「館野の850hPaの気温を2020年から取り出して、月平均の図を描いて」のように頼みます。</span></li>
+<li><span class="num">4.</span><span>初回の実行でブラウザが開いたら、自分で Databricks にログインします。</span></li>
+</ul>
+<div class="code tall"><button class="copy" type="button">コピー</button><pre><code># 研究室の気象データ(Databricks)の使い方 — AI アシスタント向けの説明書
+
+あなたは、研究室の Databricks にある気象データを Python で取り出して分析する手伝いをします。
+
+## つなぎ方
+- 場所: https://dbc-7add840c-bcf6.cloud.databricks.com / SQL ウェアハウスの http_path: /sql/1.0/warehouses/6a05a91b05664511
+- 表はすべて workspace.weather.&lt;表名&gt;。SQL は Databricks SQL の書き方。
+- Python: pip install &quot;databricks-sql-connector[pyarrow]&quot; pandas
+  from databricks import sql; con = sql.connect(server_hostname=&quot;dbc-7add840c-bcf6.cloud.databricks.com&quot;, http_path=&quot;/sql/1.0/warehouses/6a05a91b05664511&quot;, auth_type=&quot;databricks-oauth&quot;)
+  with con.cursor() as cur: cur.execute(query); df = cur.fetchall_arrow().to_pandas()
+- 初回はブラウザでのログインが要る。利用者本人にログインしてもらう。合言葉(トークン)を聞き出したり、コードに書いたりしない。
+
+## 守ること
+- 読み取り(SELECT)だけを行う。表を作る・消す・書き換える SQL は実行しない。
+- 大きな表は必ず地点と期間で絞る。まず count(*) で行数を確かめ、100万行を超えるなら期間を分ける。
+- 研究・教育の目的だけに使う。取り出したデータを公開の場所(GitHub の公開リポジトリなど)に置かない。
+- 結果を示すときは、使った SQL と、表ごとの出典を添える。
+- 時刻の列は表によって日本時間(time_jst)と協定世界時(time_utc)がある。取り違えない。
+
+## 表と列
+
+### アメダス・気象台(気象庁の地上観測)(期間: 1994年4月〜2024年7月(気象台は2008年7月〜)。前後の期間は取得中 / 場所: いまは茨城・東京・神奈川の40地点(全国ぶんは準備中) / 細かさ: 10分ごと・日ごと)
+出典: 気象庁ホームページのデータを加工して作成
+注意: いま入っている項目は降水量と気温だけです。風・日照時間・湿度・最大瞬間風速(気象台は気圧も)の10分値は取得中です。
+注意: いま入っている地域は茨城県・東京都・神奈川県だけです。全国ぶんと、2024年8月以降は準備中です。
+注意: いまの日ごとの表(amedas_daily)は10分ごとの値から求めたもので、気象庁の公式値とは少し違います(東京の2022年の猛暑日は、公式16日に対して11日)。公式の日別値(1976年〜、気象台は観測開始〜。最高・最低・平均気温、降水量、風、日照、湿度、雪)は取得中です。論文などで公式値が要るときは、それまで気象庁のページの値を使ってください。
+注意: 品質の列が insufficient(資料不足値)・missing(欠測)の値は、統計から除いてください。
+- workspace.weather.stations: 地点の一覧(全国966地点の名前・位置・標高) 966 行
+  列: station_id string = 地点の番号(都府県の番号-地点の番号)。ほかの表と結ぶ鍵; prec_no string; block_no string; prefecture string = 都府県・地方の名前; station_name string = 地点名; station_kana string; station_type string = kansho は気象台など、それ以外はアメダス; lat double = 緯度(度); lon double = 経度(度); elevation_m double = 標高(m); observes_temperature boolean; closed_on string; note string; data_first_jst string; data_last_jst string; n_rows bigint
+- workspace.weather.amedas_10min: 10分ごとの降水量と気温(入っている期間: 1994-04-01 〜 2024-08-01) 55,142,064 行
+  列: station_id string; time_utc timestamp; time_jst timestamp_ntz = 観測時刻(日本時間)。その時刻までの10分間; obs_date_jst date = 気象庁の日界(00:10〜24:00)での観測日; precip_mm double = 10分間降水量(mm); precip_quality string = 降水量の品質(ok, quasi, no_precip, insufficient, missing); temp_c double = 気温(℃); temp_quality string = 気温の品質
+- workspace.weather.amedas_daily: 日ごとの降水量・気温のまとめ(入っている期間: 1994-04-01 〜 2024-07-31) 382,931 行
+  列: station_id string; station_name string; prefecture string; obs_date_jst date = 気象庁の日界(00:10〜24:00)での観測日。日別集計はこの列を使う; precip_mm double = 日降水量(mm); precip_max_10min_mm double = その日の最大10分間降水量(mm); n_precip bigint = 降水量の有効な10分値の数(最大144); temp_mean_c double = 日平均気温(℃); temp_max_c double = 日最高気温(℃); temp_min_c double = 日最低気温(℃); n_temp bigint = 気温の有効な10分値の数(最大144)
+
+### 大気汚染(そらまめくん)(期間: 2009年4月〜2025年3月(確定値)、2026年1月〜(速報値) / 場所: 全国 約1,600〜1,900局 / 細かさ: 1時間ごと)
+出典: 国立環境研究所 環境展望台「大気汚染常時監視データ」、環境省 大気汚染物質広域監視システム(そらまめくん)
+注意: 2025年4月〜12月は、確定値がまだ公開されておらず速報値も取れなかったため、ありません。
+注意: source 列が preliminary の行は速報値です。あとで値が直ることがあります。
+注意: time_jst は「その時刻までの1時間」の値です。24時の値は翌日0時として入っています。
+注意: 局によって測っている項目が違います。測っていない項目は空(NULL)です。
+- workspace.weather.air_hourly: 測定局ごとの1時間値(入っている期間: 2009-04-01 〜 2026-12-25) 275,406,842 行
+  列: station_id string = 測定局の番号(8桁)。air_stations と結ぶ鍵; time_jst timestamp_ntz = 日本時間。その時刻までの1時間の値; obs_date_jst date = 観測日(1時〜24時をその日とする); hour tinyint = 時(1〜24); so2_ppm double = 二酸化硫黄(ppm); no_ppm double = 一酸化窒素(ppm); no2_ppm double = 二酸化窒素(ppm); nox_ppm double = 窒素酸化物(ppm); co_ppm double = 一酸化炭素(ppm); ox_ppm double = 光化学オキシダント(ppm); nmhc_ppmc double = 非メタン炭化水素(ppmC); ch4_ppmc double = メタン(ppmC); thc_ppmc double = 全炭化水素(ppmC); spm_mgm3 double = 浮遊粒子状物質 SPM(mg/m3); pm25_ugm3 double = PM2.5(μg/m3); sp_mgm3 double = 浮遊粉じん(mg/m3); wind_dir string = 風向(16方位、CALM は静穏); wind_speed_ms double = 風速(m/s); temp_c double = 気温(℃); humidity_pct double = 湿度(%); solar_mjm2 double = 日射量(MJ/m2); source string = confirmed は確定値、preliminary は速報値
+- workspace.weather.air_stations: 測定局の一覧(名前・位置・種別) 2,219 行
+  列: station_id string = 測定局の番号; station_name string = 測定局の名前; pref_code string = 都道府県の番号(01〜47); address string = 所在地; station_kind string = 一般局か自排局(道路沿い)か; lat double = 緯度; lon double = 経度; listed_in string = この情報を取った一覧(soramame は最新、nies_fy年度 は国立環境研究所の年度別一覧)
+
+### 数値予報モデル MSM(アメダス地点)(期間: 2021年3月〜(過去へ順に追加中。2006年まで入る予定) / 場所: 全国のアメダス 964地点の真上の格子 / 細かさ: 1時間ごと)
+出典: 気象庁のデータ(京都大学生存圏研究所「生存圏データベース」から取得)
+注意: 観測ではなくモデルの値です。2024年前半の比較では、アメダスの気温との差は平均 -0.4℃、ばらつき(RMSE)1.9℃、1時間降水量の相関は 0.63 でした。
+注意: 過去の分を順に追加しているので、入っている期間は日々広がります。
+注意: 格子の値は約5km四方の代表値です。山や海岸の近くでは地点の実況とずれます。
+- workspace.weather.msm_points: アメダス地点ごとの MSM の1時間値(入っている期間: 2021-03-08 〜 2026-12-26) 49,025,184 行
+  列: station_id string = アメダスの地点番号。stations と結ぶ鍵; time_utc timestamp_ntz = 時刻(協定世界時); time_jst timestamp_ntz = 時刻(日本時間); psea_hpa float = 海面気圧(hPa); sp_hpa float = 地上気圧(hPa); u_ms float = 風の東向き成分(m/s); v_ms float = 風の北向き成分(m/s); temp_c float = 気温(℃); rh_pct float = 相対湿度(%); r1h_mm float = 前1時間の降水量(mm); cloud_upper_pct float = 上層雲量(%); cloud_mid_pct float = 中層雲量(%); cloud_low_pct float = 下層雲量(%); cloud_total_pct float = 全雲量(%); dswrf_wm2 float = 下向き短波放射(日射、W/m2)
+- workspace.weather.msm_station_grid: 各地点が MSM のどの格子に当たるか 966 行
+  列: station_id string; lat double; lon double; grid_lat double; grid_lon double; distance_km double; iy bigint; ix bigint; inside_msm_domain boolean
+
+### 気象レーダー(アメダス地点)(期間: 2025年4月〜(過去へ順に追加中。2003年ごろまで入る予定) / 場所: 全国のアメダス 964地点の真上の格子 / 細かさ: 5分ごと)
+出典: 気象庁のデータ(京都大学生存圏研究所「生存圏データベース」から取得)
+注意: 降水強度は mm/h(その瞬間の強さ)です。雨量にするには、5分値なら12で割って足します。
+注意: 2024年7月1日の比較では、アメダスの10分雨量との相関は 0.88、1時間雨量では 0.95、合計はレーダーが約17%多めでした。
+注意: 過去の分を順に追加しているので、入っている期間は日々広がります。
+注意: 地点にいちばん近い1格子の値です(周りの平均ではありません)。
+- workspace.weather.radar_points: アメダス地点ごとの5分ごとのレーダーの値(入っている期間: 2025-04-01 〜 2026-12-26) 175,976,272 行
+  列: station_id string = アメダスの地点番号。stations と結ぶ鍵; time_utc timestamp_ntz = 時刻(協定世界時)。その時刻までの5分間; time_jst timestamp_ntz = 時刻(日本時間); rain_mmh float = 降水強度(mm/h); echo_top_km float = エコー頂高度(km)
+- workspace.weather.radar_station_grid: 各地点がレーダーのどの格子に当たるか 964 行
+  列: station_id string; lat double; lon double; grid_lon double; grid_lat double; dist_km double
+
+### 高層観測(ラジオゾンデ)(期間: 1947年〜2026年12月 / 場所: 日本の43地点(いま観測しているのは16地点) / 細かさ: 1日2回(9時・21時)が基本)
+出典: NOAA NCEI Integrated Global Radiosonde Archive (IGRA) Version 2
+注意: 1行が「1回の観測の、1つの高さ」です。指定気圧面(850hPa など)だけがほしいときは level_type1 = 1 で絞ります。
+注意: 時刻は協定世界時です。日本時間の9時の観測は 00時、21時の観測は 12時です。
+注意: 古い年代は観測の高さの数が少なく、湿度や風が空のこともあります。
+- workspace.weather.sonde_levels: 観測1回ごと・高さごとの値(入っている期間: 1947-01-13 〜 2026-12-19) 57,515,438 行
+  列: station_id string = IGRA の地点番号(JAM000 + 国際地点番号5桁); wmo_id string = 国際地点番号(5桁)。館野は 47646; time_utc timestamp_ntz = 観測の公称時刻(協定世界時); release_hhmm string = 気球を放した時刻(協定世界時、時分); level_no smallint = その観測の中での順番(下から); level_type1 tinyint = 1 は指定気圧面、2 はその他の気圧の高さ、3 は気圧のない風だけの高さ; level_type2 tinyint = 1 は地上、2 は圏界面、0 はその他; etime_s double = 放してからの秒数; press_hpa double = 気圧(hPa); gph_m double = ジオポテンシャル高度(m); temp_c double = 気温(℃); rh_pct double = 相対湿度(%); dpdp_c double = 気温と露点の差(℃); wdir_deg double = 風向(度); wspd_ms double = 風速(m/s); pflag string = 気圧の品質の印(A・B は検査済み); zflag string = 高度の品質の印; tflag string = 気温の品質の印
+- workspace.weather.sonde_stations: 高層観測の地点の一覧 43 行
+  列: station_id string; wmo_id string; name string = 地点名(英字); lat double; lon double; elev_m double = 標高(m); soundings bigint = 入っている観測の回数; level_rows bigint = 入っている行数; first_time_utc timestamp_ntz = 最初の観測; last_time_utc timestamp_ntz = 最後の観測
+
+### ウィンドプロファイラ(期間: 2019年3月〜2026年12月(過去へ順に追加中) / 場所: 全国33地点 / 細かさ: 10分ごと、高さ約300mおき)
+出典: 気象庁のデータ(京都大学生存圏研究所「生存圏データベース」から取得)
+注意: 品質のよい値だけを使うには qc_good = true で絞ってください(気象庁の仕様書がそう勧めています)。
+注意: 風が空(NULL)の行は、その高さで値が得られなかったことを表します。
+注意: 雨が降っているとき、上下の風(w_ms)は雨粒の落ちる速さを含みます。
+注意: 時刻は協定世界時です。
+- workspace.weather.wprof: 地点・時刻・高さごとの風(入っている期間: 2019-02-28 〜 2026-12-25) 219,514,660 行
+  列: wmo_id string = 国際地点番号(5桁)。wprof_stations と結ぶ鍵; time_utc timestamp_ntz = 観測時刻(協定世界時)。10分ごと; height_m int = 観測点からの高さ(m); u_ms double = 風の東向き成分(m/s); v_ms double = 風の北向き成分(m/s); w_ms double = 風の上向き成分(m/s); snr_db double = 信号の強さ(S/N比、dB); qc int = 品質管理情報(電文の値。128 が品質良好、64・32・2 などは品質不良); period_min int = 平均した時間(分); time_sig int = 時刻の意味を表す符号(電文の値); qc_good boolean = 品質良好(qc = 128)なら true
+- workspace.weather.wprof_stations: ウィンドプロファイラの地点の一覧(位置・標高) 34 行
+  列: wmo_id string = 国際地点番号; lat double = 緯度; lon double = 経度; height_m double = 観測点の標高(m); equipment_type bigint; first_ym string = このデータで最初に現れた年月; seen_ym string = 最後に現れた年月; station_name string = 地点名
+
+### 地形と土地利用(国土数値情報)(期間: 標高は1時点、土地利用は1976〜2021年の9時点 / 場所: 全国 / 細かさ: 標高 250mメッシュ、土地利用 100mメッシュ)
+出典: 国土交通省 国土数値情報(標高・傾斜度5次メッシュデータ、土地利用細分メッシュデータ)
+注意: 土地利用の区分は年によって違います(landuse_name を見てください)。1976〜1997年は日本測地系のメッシュで、いまの地図と約400mずれます(datum 列が tky)。
+注意: 2006年の土地利用には、区分の定義にないコード 0 のメッシュがあります(意味は未確認)。
+注意: 土地利用は行数がとても多い(1時点で約4,800万行)ので、地点や範囲を絞って頼んでください。
+- workspace.weather.amedas_terrain: アメダス地点ごとの標高・傾斜・土地利用・建物用地の割合 966 行
+  列: station_id string = アメダスの地点番号。stations と結ぶ鍵; lat double; lon double; mesh250 string = 地点が入る250mメッシュの番号; mesh_elev_avg_m double = そのメッシュの平均標高(m); mesh_elev_max_m double; mesh_elev_min_m double; mesh_slope_avg_deg double = そのメッシュの平均傾斜(度); mesh_slope_max_deg double; landuse_1976 string; built_frac_1km_1976 double; landuse_1987 string; built_frac_1km_1987 double; landuse_1991 string; built_frac_1km_1991 double; landuse_1997 string; built_frac_1km_1997 double; landuse_2006 string; built_frac_1km_2006 double; landuse_2009 string; built_frac_1km_2009 double; landuse_2014 string; built_frac_1km_2014 double; landuse_2016 string; built_frac_1km_2016 double; landuse_2021 string = 地点の場所の土地利用コード(2021年)。意味は landuse_codes; built_frac_1km_2021 double = 地点を中心とする約1km四方のうち建物用地の割合(2021年)。ほかの年の列も同じ
+- workspace.weather.elevation_250m: 250mメッシュの標高・傾斜 6,109,344 行
+  列: mesh_code string = メッシュの番号(10桁); lat double = メッシュ中心の緯度; lon double = メッシュ中心の経度; elev_avg_m double = 平均標高(m); elev_max_m double = 最高標高(m); elev_min_m double = 最低標高(m); slope_max_deg double = 最大傾斜(度); slope_min_deg double = 最小傾斜(度); slope_avg_deg double = 平均傾斜(度); slope_max_dir string = 最大傾斜の向き(1 北 から時計回りに 8 北西); slope_min_dir string = 最小傾斜の向き; lowest_code string
+- workspace.weather.landuse_100m: 100mメッシュの土地利用(9時点) 439,453,799 行
+  列: year int = 時点(1976, 1987, 1991, 1997, 2006, 2009, 2014, 2016, 2021); mesh_code string = メッシュの番号(10桁); lat double = メッシュ中心の緯度; lon double = メッシュ中心の経度; landuse_code string = 土地利用コード(年によって体系が違う); landuse_name string = 土地利用の名前; photo_date string = もとにした衛星画像の撮影日(ある年だけ); datum string = jgd は世界測地系、tky は日本測地系
+- workspace.weather.landuse_codes: 土地利用コードの意味(年ごと) 108 行
+  列: year bigint; landuse_code string; landuse_name string</code></pre></div></div>
+<div class="sub"><h3>やり方2: MCP でつなぐ</h3>
+<p>MCP(AI ツールに外部の道具をつなぐ仕組み)に対応したツールなら、Databricks が用意している接続先を登録できます。AI ツールが自分でデータを取り出したり、Genie に言葉で聞いたりできるようになります。</p>
+<div class="scroll"><table><thead><tr><th>接続先</th><th>できること</th><th>アドレス</th></tr></thead><tbody>
+<tr><th scope="row">データの取り出し</th><td>AI ツールがデータを取り出す(読み取り専用の道具 <code>execute_sql_read_only</code> を使う)</td><td><code>https://dbc-7add840c-bcf6.cloud.databricks.com/api/2.0/mcp/sql</code></td></tr>
+<tr><th scope="row">Genie</th><td>言葉で聞いて、答えと表を受け取る</td><td><code>https://dbc-7add840c-bcf6.cloud.databricks.com/api/2.0/mcp/genie/01f20069e7e518adba5dbe21cfda9492</code></td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">登録のしかたはツールごとに違います。たとえば Claude Code では次のように登録し、<code>/mcp</code> からログインします。</p>
+<div class="code"><button class="copy" type="button">コピー</button><pre><code>claude mcp add --transport http wx-sql https://dbc-7add840c-bcf6.cloud.databricks.com/api/2.0/mcp/sql</code></pre></div>
+<p class="note"><span>2つの接続先が動いていることは確認済みです。ただし、Codex や Claude Code に登録してログインするところまでは試していません。うまくいかないときは、やり方1を使ってください。</span></p></div>
+<div class="sub"><h3>AI ツールに任せるときの注意</h3>
+<ul class="plain">
+<li>合言葉(トークン)を AI に教えたり、コードや GitHub に置いたりしません。ログインは自分でブラウザから行います。</li>
+<li>AI には読み取りだけをさせます。表を作る・消す操作を頼まれても、させません。</li>
+<li>取り出したデータを、公開のリポジトリや外部のサービスに置きません。</li>
+</ul></div>
+</section>
+
+<section id="rules"><h2>使うときの決まり</h2>
+<ul class="plain">
+<li><b>研究と教育のためだけに使います。</b> 教育研究機関向けに提供されているデータが含まれます。研究室の外の人にデータを渡したり、ネットに置いたりしません。</li>
+<li><b>発表や論文では出典を書きます。</b> 書き方は各データの「出典」にあります。気象庁のデータは「気象庁ホームページのデータを加工して作成」のように、加工したことが分かる書き方にします。</li>
+<li><b>AI の答えは必ず確かめます。</b> 一緒に出る表を自分で見て、地点や期間が頼んだとおりかを確かめます。</li>
+<li><b>気づいたことは管理者に知らせます。</b> 値がおかしい、ほしいデータがない、といったことです。</li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.parentElement.querySelector('code').textContent;
+    navigator.clipboard.writeText(t).then(function () { b.textContent = 'コピーしました'; }, function () { b.textContent = '選んでコピーしてください'; });
+    setTimeout(function () { b.textContent = 'コピー'; }, 1800);
+  });
+});
+</script>
+</body>
+</html>
